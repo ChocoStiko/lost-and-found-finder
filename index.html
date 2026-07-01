@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Campus Lost & Found Portal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        .conditional-section {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            margin-bottom: 16px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        #statusMessage {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Campus Lost & Found</h2>
+        <p class="subtitle">Report missing items or list things you recovered on campus.</p>
+
+        <form id="lostFoundForm">
+            <div class="form-group">
+                <label for="formType">I want to report a:</label>
+                <select id="formType" required>
+                    <option value="">-- Select Option --</option>
+                    <option value="Lost">Lost Item (I missing something)</option>
+                    <option value="Found">Found Item (I found something)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="reporterName">Your Name</label>
+                <input type="text" id="reporterName" required placeholder="Full Name">
+            </div>
+
+            <div class="form-group">
+                <label for="contactInfo">Contact Email / Phone</label>
+                <input type="text" id="contactInfo" required placeholder="e.g., studentname@dlsud.edu.ph">
+            </div>
+
+            <div class="form-group">
+                <label for="itemName">Item Name & Description</label>
+                <input type="text" id="itemName" required placeholder="e.g., Black iPhone 13, ballpoint pen">
+            </div>
+
+            <div id="lostSection" class="conditional-section hidden">
+                <div class="form-group">
+                    <label for="lastSeen">Where did you last see it?</label>
+                    <input type="text" id="lastSeen" placeholder="e.g., PBH 2nd Floor">
+                </div>
+                <div class="form-group">
+                    <label for="reward">Offering a Reward?</label>
+                    <select id="reward">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="foundSection" class="conditional-section hidden">
+                <div class="form-group">
+                    <label for="locationFound">Where exactly did you find it?</label>
+                    <input type="text" id="locationFound" placeholder="e.g., Ayuntamiento near ATM">
+                </div>
+                <div class="form-group">
+                    <label for="storageLocation">Where is the item right now?</label>
+                    <input type="text" id="storageLocation" placeholder="e.g., Handed to Library Front Desk">
+                </div>
+            </div>
+
+            <button type="submit">Submit Report</button>
+        </form>
+
+        <div id="statusMessage" class="hidden"></div>
+    </div>
+
+    <script>
+        const Script_URL = "https://script.google.com/macros/s/AKfycbwiBtW1ylOJ-rf_WzXNrdzigOMXS0hYHZqPp40VW5jUFmsFQsRLBatLcvhhCKne1gc9/exec";
+
+        const formTypeSelect = document.getElementById('formType');
+        const lostSection = document.getElementById('lostSection');
+        const foundSection = document.getElementById('foundSection');
+        const lostFoundForm = document.getElementById('lostFoundForm');
+        const statusMessage = document.getElementById('statusMessage');
+
+        formTypeSelect.addEventListener('change', function () {
+            const selection = formTypeSelect.value;
+
+            if (selection === 'Lost') {
+                lostSection.classList.remove('hidden');
+                foundSection.classList.add('hidden');
+                document.getElementById('lastSeen').required = true;
+                document.getElementById('locationFound').required = false;
+                document.getElementById('storageLocation').required = false;
+            } else if (selection === 'Found') {
+                foundSection.classList.remove('hidden');
+                lostSection.classList.add('hidden');
+                document.getElementById('lastSeen').required = false;
+                document.getElementById('locationFound').required = true;
+                document.getElementById('storageLocation').required = true;
+            } else {
+                lostSection.classList.add('hidden');
+                foundSection.classList.add('hidden');
+            }
+        });
+
+        lostFoundForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const type = formTypeSelect.value;
+            const name = document.getElementById('reporterName').value.trim();
+            const contact = document.getElementById('contactInfo').value.trim();
+            const item = document.getElementById('itemName').value.trim();
+
+            let specificLocation = "";
+            let extraDetails = "";
+
+            if (type === 'Lost') {
+                specificLocation = document.getElementById('lastSeen').value.trim();
+                extraDetails = "Reward Offered: " + document.getElementById('reward').value;
+            } else if (type === 'Found') {
+                specificLocation = document.getElementById('locationFound').value.trim();
+                extraDetails = "Current Location: " + document.getElementById('storageLocation').value;
+            }
+
+            const data = {
+                timestamp: new Date().toLocaleString(),
+                type: type,
+                name: name,
+                contact: contact,
+                item: item,
+                location: specificLocation,
+                details: extraDetails
+            };
+
+
+            fetch(Script_URL, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            })
+                .then(() => {
+                    showMessage("Success! Your entry has been sent to the moderator.", "success");
+                    lostFoundForm.reset();
+                    lostSection.classList.add('hidden');
+                    foundSection.classList.add('hidden');
+                })
+                .catch(error => {
+                    console.error('Submission Error:', error);
+                    showMessage("An error occurred. Please try again later.", "error");
+                });
+        });
+
+        function showMessage(text, typeClass) {
+            statusMessage.innerText = text;
+            statusMessage.className = " " + typeClass;
+        }
+    </script>
+</body>
+
+</html>
